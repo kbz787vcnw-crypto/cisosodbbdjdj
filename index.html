@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Continental</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--ink:#14120a;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--bg:#0e1318;--s1:#141b22;--s2:#1a232c;--line:#242f3a;--tx:#e8ecf0;--mut:#8995a3;--y:#ffd84d;--ok:#5fcf8f;--bad:#f06b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:400 15px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100%;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top,0)}
+header{display:flex;align-items:center;gap:2px;padding:6px 12px 6px 16px;border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:6px;background:var(--y);color:var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+header b{font-size:15px;font-weight:600;letter-spacing:.02em;flex:1;margin-left:2px}
+.ib{width:44px;height:44px;border-radius:8px;color:var(--mut);display:grid;place-items:center;font-weight:500;font-size:15px}
+#av{width:40px;height:40px;margin-left:4px;border:1px solid var(--line);color:var(--tx);font-size:13px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px 24px}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0));background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:12px}
+nav button svg{width:20px;height:20px}
+nav button.on{color:var(--y)}
+h1{font-family:var(--serif);font-size:24px;line-height:1.2;margin:0 0 8px;font-weight:600}
+h2{font-size:15px;margin:0;font-weight:600}
+.sub{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.card{border-top:1px solid var(--line);padding:16px 0}
+.sheet .card{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin:16px 0}
+.seg button{min-height:44px;padding:0 10px;color:var(--mut);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg button.on{color:var(--tx);border-color:var(--y)}
+.inp{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:8px;padding:12px 14px;outline:0;font-size:16px;line-height:1.4}
+.inp::placeholder{color:#7c8794;opacity:1}
+textarea.inp{resize:vertical;min-height:96px}
+.inp:focus{border-color:var(--y)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border-radius:8px;background:var(--y);color:var(--ink);font-weight:600;margin:12px 0}
+.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--line);font-weight:500}
+.btn.sm{width:auto;height:38px;padding:0 18px;margin:0}
+.btn[disabled]{opacity:.5}
+.btn:active{filter:brightness(.92)}.btn.sec:active{background:var(--s1);filter:none}
+.deal:active,.item:active,.promo:active{background:var(--s1)}
+.tabs button:active,.chips button:active,.seg button:active{color:var(--tx)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.acts .btn{margin:0}.acts .btn:first-child{grid-column:1/-1}
+.lnk{color:var(--y);font-size:14px;font-weight:500;padding:12px 0 12px 12px;margin:-12px 0}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:12px 0;overflow-x:auto}
+.tabs button{min-width:44px;justify-content:center;min-height:44px;padding:0;display:inline-flex;align-items:center;color:var(--mut);font-weight:500;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--tx);border-color:var(--y)}
+.empty{padding:20px 0;color:var(--mut)}
+.empty b{display:block;color:var(--tx);font-weight:500;margin-bottom:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.promo{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.promo i{font-style:normal;color:var(--y);font-weight:600;min-width:64px}
+.promo span b{display:block;font-weight:500}.promo span small{color:var(--mut)}
+.bal{padding:16px 0;border-top:1px solid var(--line)}
+.bal strong small{font-family:var(--sans);font-size:14px;font-weight:400}
+.bal strong{display:block;font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.15;margin:2px 0}
+.mini,.tiles{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-bottom:8px}
+.mini div,.tile{padding:12px 0;display:flex;flex-direction:column;gap:2px}
+.mini div:nth-child(even),.tile:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
+.mini div:nth-child(n+3),.tile:nth-child(n+3){border-top:1px solid var(--line)}
+.mini strong,.tile strong{font-size:18px;font-weight:600;line-height:1.2}
+.tile strong small{font-size:13px;color:var(--mut);font-weight:400;margin-left:4px}
+.tile span{color:var(--mut);font-size:13px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;background:var(--s2);color:var(--mut)}
+.tag.y{background:rgba(255,216,77,.12);color:var(--y)}.tag.g{background:rgba(95,207,143,.12);color:var(--ok)}.tag.r{background:rgba(240,107,107,.12);color:var(--bad)}
+.deal{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.ava{width:40px;height:40px;border-radius:8px;background:var(--s2);display:grid;place-items:center;font-weight:600}
+.err{color:var(--bad);font-size:13px;margin:8px 0 0}
+.err:empty{display:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:var(--s1);width:100%;max-width:520px;margin:0 auto;border-radius:12px 12px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0));max-height:88%;overflow:auto;border:1px solid var(--line);border-bottom:0}
+.sheet h2{margin-bottom:4px;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:6px;color:var(--mut);font-weight:500}
+.chips button.on{border-color:var(--y);color:var(--tx)}
+.steps{display:flex;gap:4px;margin:10px 0 14px}.steps i{flex:1;height:3px;background:var(--line)}.steps i.on{background:var(--y)}
+#pin{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.dots{display:flex;gap:14px;margin:20px 0}.dots i{width:12px;height:12px;border-radius:50%;border:1px solid var(--mut)}.dots i.on{background:var(--y);border-color:var(--y)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:8px}
+.pad button{height:56px;border-radius:8px;background:var(--s1);border:1px solid var(--line);font-size:22px;font-weight:500}
+.pad button.t{background:none;border:0;font-size:13px;color:var(--mut)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+.foot button{color:var(--tx);font-size:12px;text-decoration:underline;padding:12px 0 12px 16px;margin:-12px 0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 14px;border-radius:6px;z-index:40}
+.end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.list{border-top:1px solid var(--line);margin:8px 0 0}
+.item{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 0;border-bottom:1px solid var(--line);text-align:left}
+.item::after{content:"";width:7px;height:7px;border-top:1.5px solid var(--mut);border-right:1.5px solid var(--mut);transform:rotate(45deg);margin-right:3px}
+.row>.btn{flex:1 1 0;min-width:0}
+.deal .row>div:first-child{min-width:0}
+.end .tag{white-space:nowrap}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;word-break:break-all}
+.sheet .card.mono{margin:12px 0 8px}
+@media (min-width:521px){#app{border-inline:1px solid var(--line)}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="pin" class="hide"></div>
+<div id="app" class="hide">
+  <header><div class="logo">C</div><b>Continental</b>
+    <button class="ib" id="help" aria-label="Помощь">?</button>
+    <button class="ib" id="bell" aria-label="Уведомления"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/></svg></button>
+    <button class="ib" id="av" aria-label="Профиль"></button></header>
+  <main id="view"></main>
+  <div class="foot"><span>Continental Service · Гарант сделок</span><button id="fhelp">Помощь</button></div>
+  <nav id="nav"></nav>
+</div>
+<script>
+"use strict";
+/* ---------- Настройки ---------- */
+// API_URL пустой = демо-режим (данные хранятся на телефоне). Для реального бота укажи адрес
+// своего FastAPI и замени функции в объекте API ниже на fetch-запросы,
+// передавая tg.initData (сервер ОБЯЗАН проверять подпись initData).
+const API_URL = ""; // адрес сервера (server.py), например "https://example.com". Пусто = демо-режим без сервера
+const SRV = !!API_URL;
+let ME = null;
+async function rpc(path, body) {
+  const r = await fetch(API_URL + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", "X-Init-Data": (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || "" }, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && typeof j.detail === "string" && j.detail) || "Ошибка сервера. Попробуйте позже.");
+  return j;
+}
+async function refresh() { ME = await rpc("/api/me"); S.bal = ME.bal; S.deals = ME.deals; S.ops = ME.ops; S.invoices = ME.invoices; }
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#10161d"); tg.setBackgroundColor("#10161d"); } catch (e) {} }
+const U = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { first_name: "Гость", username: "guest_user" };
+
+/* ---------- Хранилище ---------- */
+const KEY = "continental_v1";
+const blank = () => ({ pin: null, deals: [], ops: [], invoices: [], bal: { avail: 0, locked: 0, wd: 0, dep: 0 }, desc: "" });
+let S = blank();
+try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Утилиты ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => Number(n).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = d => new Date(d).toLocaleDateString("ru-RU", { day: "2-digit", month: "short" });
+const initials = () => ((U.first_name || "?")[0] + ((U.last_name || U.first_name || "?")[1] || "")).toUpperCase();
+const name = () => [U.first_name, U.last_name].filter(Boolean).join(" ") || "Гость";
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 1800); }
+function sheet(html) {
+  const o = document.createElement("div"); o.className = "ov";
+  o.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + (html ? '<button class="btn sec" data-close>Закрыть</button>' : "") + "</div>";
+  o.addEventListener("click", e => { if (e.target === o || e.target.hasAttribute("data-close")) o.remove(); });
+  document.body.append(o); return o;
+}
+const ICON = {
+  s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  d: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h6"/></svg>',
+  w: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>',
+  p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+const emptyIcon = "";
+
+/* ---------- «Сервер» (демо). Замени на fetch к своему бэкенду ---------- */
+const API = {
+  // Участник должен был запустить бота. В демо подходит любой корректный @username.
+  async findUser(q) {
+    q = q.trim().replace(/^@/, "");
+    if (/^\d{5,12}$/.test(q)) return { id: q, username: null, label: "ID " + q };
+    if (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(q)) return { id: q, username: q, label: "@" + q };
+    return null;
+  }
+};
+
+/* ---------- PIN ---------- */
+let pinBuf = "", pinStage = "enter", pinFirst = "";
+function pinView() {
+  const p = $("#pin"); p.classList.remove("hide"); $("#app").classList.add("hide");
+  const setup = !S.pin;
+  if (setup && pinStage === "enter") pinStage = "set";
+  const title = pinStage === "set" ? "Придумайте PIN-код" : pinStage === "again" ? "Повторите PIN-код" : "Введите PIN-код";
+  const hint = pinStage === "enter" ? "Для доступа к вашему профилю введите PIN-код, который вы задали ранее." : "4 цифры. Он защищает кошелёк и сделки на этом устройстве.";
+  p.innerHTML = '<h1>' + title + '</h1><p class="sub" style="max-width:290px">' + hint + '</p><div class="dots">' +
+    [0, 1, 2, 3].map(i => '<i class="' + (i < pinBuf.length ? "on" : "") + '"></i>').join("") + '</div><div class="pad">' +
+    [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-k="' + n + '">' + n + "</button>").join("") +
+    '<button class="t" data-k="c">Сбросить</button><button data-k="0">0</button><button class="t" data-k="b">Стереть</button></div><div class="err" id="pe"></div>';
+  p.querySelectorAll("button").forEach(b => b.onclick = () => pinKey(b.dataset.k));
+}
+function pinKey(k) {
+  if (k === "c") pinBuf = ""; else if (k === "b") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+  pinView();
+  if (pinBuf.length < 4) return;
+  const done = pinBuf; pinBuf = "";
+  if (pinStage === "set") { pinFirst = done; pinStage = "again"; return pinView(); }
+  if (pinStage === "again") {
+    if (done !== pinFirst) { pinStage = "set"; pinView(); return $("#pe").textContent = "PIN-коды не совпали. Попробуйте ещё раз."; }
+    S.pin = done; save(); return unlock();
+  }
+  if (done === S.pin) return unlock();
+  pinView(); $("#pe").textContent = "Неверный PIN-код.";
+}
+function unlock() { pinStage = "enter"; $("#pin").classList.add("hide"); $("#app").classList.remove("hide"); if (!SRV) return go(tab); $("#view").innerHTML = '<div class="empty">Загрузка…</div>'; refresh().then(() => go(tab)).catch(e => { $("#view").innerHTML = '<div class="empty"><b>Нет связи с сервером</b>' + esc(e.message) + "</div>"; }); }
+
+/* ---------- Навигация ---------- */
+let tab = (t => ["search", "deals", "wallet", "profile"].includes(t) ? t : "search")(new URLSearchParams(location.search).get("tab"));
+const TABS = [["search", "Поиск", ICON.s], ["deals", "Сделки", ICON.d], ["wallet", "Кошелёк", ICON.w], ["profile", "Профиль", ICON.p]];
+const ICON_A = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
+const tabs = () => ME && ME.admin ? TABS.concat([["admin", "Админ", ICON_A]]) : TABS;
+function go(t) {
+  tab = t; $("#av").textContent = initials();
+  $("#nav").innerHTML = tabs().map(x => '<button data-t="' + x[0] + '" class="' + (x[0] === t ? "on" : "") + '"' + (x[0] === t ? ' aria-current="page"' : "") + ">" + x[2] + "<span>" + x[1] + "</span></button>").join("");
+  $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => go(b.dataset.t));
+  $("#view").scrollTop = 0;
+  ({ search: vSearch, deals: vDeals, wallet: vWallet, profile: vProfile, admin: vAdmin })[t]();
+}
+
+/* ---------- Поиск ---------- */
+let sMode = "users", sRes, sQ = "";
+function vSearch() {
+  const m = $("#view");
+  m.innerHTML = '<h1>Поиск</h1><p class="sub">Найдите участника по нику или Telegram ID и проверьте его репутацию до сделки.</p>' +
+    '<div class="seg"><button data-m="users" class="' + (sMode === "users" ? "on" : "") + '">Пользователи</button><button data-m="svc" class="' + (sMode === "svc" ? "on" : "") + '">Услуги</button></div>' +
+    '<input class="inp" id="q" placeholder="' + (sMode === "users" ? "Ник пользователя" : "Название услуги") + '" value="' + esc(sQ) + '" autocomplete="off" autocapitalize="off"><button class="btn" id="go">Найти контрагента</button><div id="res"></div>';
+  m.querySelectorAll(".seg button").forEach(b => b.onclick = () => { sMode = b.dataset.m; sRes = undefined; vSearch(); });
+  $("#q").onkeydown = e => { if (e.key === "Enter") doSearch(); };
+  $("#q").oninput = e => sQ = e.target.value;
+  $("#go").onclick = doSearch; drawRes();
+}
+async function doSearch() {
+  sQ = $("#q").value; if (!sQ.trim()) return;
+  sRes = sMode === "users" ? await API.findUser(sQ) : null; drawRes();
+}
+function drawRes() {
+  const r = $("#res"); if (sRes === undefined) return r.innerHTML = "";
+  if (!sRes) return r.innerHTML = '<div class="empty">' + emptyIcon + "<b>" + (sMode === "users" ? "Пользователь не найден" : "Услуг пока нет") + "</b>" +
+    (sMode === "users" ? "Попросите контрагента запустить бота и установить Telegram username." : "Раздел услуг появится позже.") + "</div>";
+  r.innerHTML = '<div class="card row"><div class="row" style="gap:12px"><div class="ava">' + esc(sRes.label.replace("@", "")[0].toUpperCase()) + "</div><div><b>" + esc(sRes.label) +
+    '</b><div class="sub">Отзывов: 0 · Сделок: 0</div></div></div><button class="btn sm" id="od">Сделка</button></div>';
+  $("#od").onclick = () => newDeal(sRes.label);
+}
+
+/* ---------- Сделки ---------- */
+let dF = "all";
+const ST = { pending: ["Ожидает участника", "y"], active: ["В работе", "y"], done: ["Завершена", "g"], cancel: ["Отменена", ""], dispute: ["Арбитраж", "r"] };
+const dealGroup = d => d.st === "dispute" ? "dispute" : (d.st === "done" || d.st === "cancel") ? "done" : "active";
+function vDeals() {
+  const list = S.deals.filter(d => dF === "all" || dealGroup(d) === dF);
+  $("#view").innerHTML = '<h1>Сделки</h1><div class="card">' +
+    '<div class="tabs">' + [["all", "Все"], ["active", "Активные"], ["done", "Завершённые"], ["dispute", "Арбитраж"]].map(x => '<button data-f="' + x[0] + '" class="' + (dF === x[0] ? "on" : "") + '">' + x[1] + "</button>").join("") + "</div>" +
+    (list.length ? list.map(d => '<button class="deal" data-id="' + d.id + '"><div class="row"><div><b>' + esc(d.title) + '</b><div class="sub">' + (d.role === "buy" ? "Покупка у " : "Продажа для ") + esc(d.user) + ", до " + fmt(d.due) + '</div></div><div class="end"><b>' + money(d.amount) + ' <small class="sub">USDT</small></b><span class="tag ' + ST[d.st][1] + '">' + ST[d.st][0] + "</span></div></div></button>").join("")
+      : '<div class="empty">' + emptyIcon + "<b>Здесь появятся ваши сделки</b>Создайте сделку или измените фильтр, чтобы увидеть другие.</div>") +
+    '<button class="btn" id="nd">Создать сделку</button></div>';
+  $("#view").querySelectorAll(".tabs button").forEach(b => b.onclick = () => { dF = b.dataset.f; vDeals(); });
+  $("#view").querySelectorAll(".deal").forEach(b => b.onclick = () => dealInfo(b.dataset.id));
+  $("#nd").onclick = () => newDeal();
+}
+function dealInfo(id) {
+  const d = S.deals.find(x => x.id === id); if (!d) return;
+  const o = sheet("<h2>" + esc(d.title) + '</h2><span class="tag ' + ST[d.st][1] + '">' + ST[d.st][0] + '</span><div class="card" style="margin-top:14px"><div class="row"><span class="sub">Участник</span><b>' + esc(d.user) + '</b></div><div class="row"><span class="sub">Сумма</span><b>' + money(d.amount) +
+    ' USDT</b></div><div class="row"><span class="sub">Ваша роль</span><b>' + (d.role === "buy" ? "Покупатель" : "Продавец") + '</b></div><div class="row"><span class="sub">Срок</span><b>' + fmt(d.due) + '</b></div></div><div class="sub">Условия</div><p>' + esc(d.terms) + "</p>" +
+    (d.st === "pending" ? '<button class="btn sec" id="cx">Отменить сделку</button>' : ""));
+  const cx = o.querySelector("#cx");
+  if (cx) cx.onclick = () => {
+    if (SRV) { rpc("/api/deal/cancel", { id: d.id }).then(refresh).then(() => { o.remove(); vDeals(); toast("Сделка отменена, резерв возвращён"); }).catch(x => toast(x.message)); return; }
+    d.st = "cancel"; if (d.role === "buy") { S.bal.locked -= d.amount; S.bal.avail += d.amount; }
+    save(); o.remove(); vDeals(); toast("Сделка отменена, резерв возвращён");
+  };
+}
+function newDeal(user) {
+  const d = { step: 1, user: user || "", role: "buy", amount: "", title: "", terms: "", days: 7 };
+  const o = sheet(""); const box = o.querySelector(".sheet");
+  const bar = () => '<div class="steps">' + [1, 2, 3, 4].map(i => '<i class="' + (i <= d.step ? "on" : "") + '"></i>').join("") + "</div>";
+  const err = t => box.querySelector(".err").textContent = t;
+  function draw() {
+    const nx = (label) => '<div class="err"></div><button class="btn" id="nx">' + label + '</button><button class="btn sec" id="bk">' + (d.step === 1 ? "Отмена" : "Назад") + "</button>";
+    if (d.step === 1) box.innerHTML = "<h2>Новая сделка</h2><div class=\"sub\">Шаг 1 из 4: участник</div>" + bar() + '<p class="sub">Введите @username или Telegram ID второй стороны. Сначала она должна запустить бота.</p><input class="inp" id="u" placeholder="@username" value="' + esc(d.user) + '" autocapitalize="off">' + nx("Дальше");
+    if (d.step === 2) box.innerHTML = "<h2>Новая сделка</h2><div class=\"sub\">Шаг 2 из 4: предмет</div>" + bar() + '<div class="chips"><button data-r="buy" class="' + (d.role === "buy" ? "on" : "") + '">Я покупатель</button><button data-r="sell" class="' + (d.role === "sell" ? "on" : "") + '">Я продавец</button></div>' +
+      '<label>Что в сделке</label><input class="inp" id="t" maxlength="60" placeholder="Например, аккаунт игры" value="' + esc(d.title) + '"><label>Сумма, USDT</label><input class="inp" id="a" inputmode="decimal" placeholder="0,00" value="' + esc(d.amount) + '">' + nx("Дальше");
+    if (d.step === 3) box.innerHTML = "<h2>Новая сделка</h2><div class=\"sub\">Шаг 3 из 4: условия</div>" + bar() + '<label>Условия и результат</label><textarea class="inp" id="c" rows="4" maxlength="500" placeholder="Что должна сделать каждая сторона">' + esc(d.terms) + '</textarea><label>Срок</label><div class="chips">' +
+      [1, 3, 7, 14, 30].map(n => '<button data-d="' + n + '" class="' + (d.days === n ? "on" : "") + '">' + n + " дн.</button>").join("") + "</div>" + nx("Дальше");
+    if (d.step === 4) box.innerHTML = "<h2>Новая сделка</h2><div class=\"sub\">Шаг 4 из 4: подтверждение</div>" + bar() + '<div class="card"><div class="row"><span class="sub">Участник</span><b>' + esc(d.user) + '</b></div><div class="row"><span class="sub">Предмет</span><b>' + esc(d.title) + '</b></div><div class="row"><span class="sub">Сумма</span><b>' + money(d.amount) + ' USDT</b></div><div class="row"><span class="sub">Срок</span><b>' + d.days + " дн.</b></div></div>" +
+      (d.role === "buy" ? '<p class="sub">Сумма будет зарезервирована на вашем балансе до завершения сделки. Доступно: ' + money(S.bal.avail) + " USDT.</p>" : '<p class="sub">Покупатель резервирует сумму после того, как примет сделку.</p>') + nx("Создать сделку");
+    box.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { d.role = b.dataset.r; keep(); draw(); });
+    box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { d.days = +b.dataset.d; keep(); draw(); });
+    box.querySelector("#bk").onclick = () => { keep(); if (d.step === 1) o.remove(); else { d.step--; draw(); } };
+    box.querySelector("#nx").onclick = next;
+  }
+  function keep() { const g = id => box.querySelector(id); if (g("#u")) d.user = g("#u").value; if (g("#t")) d.title = g("#t").value; if (g("#a")) d.amount = g("#a").value; if (g("#c")) d.terms = g("#c").value; }
+  async function next() {
+    keep();
+    if (d.step === 1) { const u = await API.findUser(d.user); if (!u) return err("Участник не найден. Попросите его запустить бота. Исправьте ввод и повторите."); d.user = u.label; }
+    if (d.step === 2) { if (d.title.trim().length < 3) return err("Опишите, что в сделке (от 3 символов)."); const a = parseFloat(String(d.amount).replace(",", ".")); if (!(a > 0)) return err("Введите сумму больше нуля."); d.amount = a; }
+    if (d.step === 3 && d.terms.trim().length < 10) return err("Опишите условия подробнее (от 10 символов).");
+    if (d.step < 4) { d.step++; return draw(); }
+    if (SRV) { try { await rpc("/api/deal", { user: d.user, role: d.role, title: d.title.trim(), amount: d.amount, terms: d.terms.trim(), days: d.days }); await refresh(); } catch (x) { return err(x.message); } o.remove(); go("deals"); return toast("Сделка создана"); }
+    if (d.role === "buy") { if (d.amount > S.bal.avail) return err("Недостаточно средств. Пополните кошелёк."); S.bal.avail -= d.amount; S.bal.locked += d.amount; }
+    S.deals.unshift({ id: "D" + Date.now().toString(36), user: d.user, role: d.role, title: d.title.trim(), amount: d.amount, terms: d.terms.trim(), due: Date.now() + d.days * 864e5, st: "pending" });
+    save(); o.remove(); go("deals"); toast("Сделка создана");
+  }
+  draw();
+}
+
+/* ---------- Кошелёк ---------- */
+let oF = "all";
+function vWallet() {
+  const b = S.bal, ops = S.ops.filter(o => oF === "all" || o.k === oF);
+  $("#view").innerHTML = '<h1>Кошелёк</h1>' +
+    '<div class="bal"><div class="sub">Доступный баланс</div><strong>' + money(b.avail) + ' <small class="sub">USDT</small></strong><div class="sub">Для сделок и вывода</div></div>' +
+    '<div class="mini"><div><span class="sub">В сделках</span><strong>' + money(b.locked) + '</strong></div><div><span class="sub">Депозит профиля</span><strong>' + money(b.dep) + '</strong></div></div>' +
+    '<div class="acts"><button class="btn" id="top">Пополнить</button><button class="btn sec" id="wd">Вывести</button><button class="btn sec" id="tr">Перевести</button></div>' +
+    '<div class="card"><div class="row"><h2>История операций <span class="tag">' + S.ops.length + '</span></h2></div><div class="tabs">' +
+    [["all", "Все"], ["in", "Пополнения"], ["out", "Выводы"], ["tr", "Переводы"]].map(x => '<button data-f="' + x[0] + '" class="' + (oF === x[0] ? "on" : "") + '">' + x[1] + "</button>").join("") + "</div>" +
+    (ops.length ? ops.map(o => '<div class="row" style="padding:8px 0"><div><b>' + esc(o.t) + '</b><div class="sub">' + fmt(o.d) + '</div></div><b style="color:' + (o.v > 0 ? "var(--ok)" : "var(--tx)") + '">' + (o.v > 0 ? "+" : "") + money(o.v) + "</b></div>").join("")
+      : '<div class="empty">' + emptyIcon + "<b>Операций пока нет</b>Пополните баланс для первой сделки.</div>") + "</div>" +
+    '<div class="card"><h2>Счета на пополнение</h2>' + (S.invoices.length ? S.invoices.map(i => { const st = INV_ST[i.status || (i.paid ? "paid" : "claim")] || INV_ST.claim; return '<button class="deal" data-inv="' + esc(i.id) + '"><div class="row"><b>' + (i.v ? money(i.v) + " USDT · " : "") + esc(i.m) + '</b><span class="tag ' + st[1] + '">' + st[0] + '</span></div><div class="sub">' + esc(i.id) + "</div></button>"; }).join("") : '<div class="empty">Счетов пока нет.</div>') + "</div>" +
+    '<div class="card"><h2>Бонусы</h2>' + '<button class="promo" id="p1"><i>+5 USDT</i><span><b>За первую сделку</b><small>Условия акции</small></span></button><button class="promo" id="p2"><i>+5 USDT</i><span><b>Пригласить друга</b><small>Ваша реферальная ссылка</small></span></button>' + '</div>';
+  const v = $("#view");
+  v.querySelectorAll(".tabs button").forEach(x => x.onclick = () => { oF = x.dataset.f; vWallet(); });
+  v.querySelectorAll("[data-inv]").forEach(x => x.onclick = () => { const i = S.invoices.find(q => q.id === x.dataset.inv); if (i) invoiceSheet(i); });
+  $("#top").onclick = () => moneySheet("in"); $("#wd").onclick = () => moneySheet("out"); $("#tr").onclick = () => toast("Переводы между участниками — в карточке сделки");
+  $("#p1").onclick = () => sheet("<h2>За первую сделку</h2><p>Создайте и завершите первую сделку — бонус 5 USDT придёт на баланс.</p>");
+  $("#p2").onclick = () => sheet("<h2>Пригласить друга</h2><p>Отправьте другу ссылку на бота. Бонус начисляется после его первой сделки.</p>");
+}
+function moneySheet(kind) {
+  if (kind === "in") return topupSheet();
+  let m = "Crypto Bot";
+  const o = sheet("<h2>" + (kind === "in" ? "Пополнить кошелёк" : "Вывести средства") + '</h2><div class="chips">' + ["Crypto Bot", "xRocket"].concat(kind === "in" ? ["На адрес"] : []).map(x => '<button data-m="' + x + '" class="' + (x === m ? "on" : "") + '">' + x + "</button>").join("") +
+    '</div><label>Сумма, USDT' + (kind === "out" ? " · доступно " + money(S.bal.avail) : "") + '</label><input class="inp" id="v" inputmode="decimal" placeholder="0,00"><div class="err"></div><button class="btn" id="ok">' + (kind === "in" ? "Создать счёт" : "Создать заявку") + "</button>");
+  o.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { m = b.dataset.m; o.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("on", x === b)); });
+  o.querySelector("#ok").onclick = () => {
+    const v = parseFloat(o.querySelector("#v").value.replace(",", ".")), e = o.querySelector(".err");
+    if (!(v > 0)) return e.textContent = "Введите сумму больше нуля.";
+    if (kind === "out" && v > S.bal.avail) return e.textContent = "Недостаточно средств.";
+    if (SRV) { rpc("/api/withdraw", { amount: v, provider: m }).then(refresh).then(() => { o.remove(); vWallet(); toast("Заявка отправлена"); }).catch(x => e.textContent = x.message); return; }
+    if (kind === "in") S.invoices.unshift({ id: "I" + Date.now(), v, m, paid: 0 });
+    else { S.bal.avail -= v; S.bal.wd += v; S.ops.unshift({ t: "Заявка на вывод · " + m, v: -v, k: "out", d: Date.now() }); }
+    save(); o.remove(); vWallet(); toast(kind === "in" ? "Счёт создан" : "Заявка отправлена");
+  };
+}
+
+/* ---------- Пополнение ---------- */
+// Адреса для приёма переводов. Лучше выдавать их с сервера (уникальный адрес на каждого пользователя)
+// через API.deposit. Здесь можно вписать общий адрес, но тогда зачисление нужно сверять по memo/TXID вручную.
+const DEPOSIT = {
+  usdt_trc20: "TFVEnMm5eNtkgiHXdcFuVFiS8c1Qn1upxL",
+  usdt_ton: "UQDSn1lLYQ5Fm2z1F2iNLstjZ81jvn2G94lKmvhcvYQJSQvS",
+  usdt_bep20: "0x75844867d50087eFb9f9A2d43556Ec9BbaC243c3",
+  usdt_erc20: "0x75844867d50087eFb9f9A2d43556Ec9BbaC243c3",
+  btc: "bc1q45yu2q4c6x5e4zwncva2w68ncp40h730xrgdlu",
+  eth: "0x75844867d50087eFb9f9A2d43556Ec9BbaC243c3",
+  sol: "HdFB2t9nVqYN62EVcv3Bs6FAYbqhWQ2Rs7mnk7N86RvF",
+  ton: "UQDSn1lLYQ5Fm2z1F2iNLstjZ81jvn2G94lKmvhcvYQJSQvS"
+};
+const netLabel = n => n.n.toLowerCase().includes(n.s.toLowerCase()) ? n.n : n.n + " · " + n.s;
+const NETS = [
+  { id: "usdt_trc20", n: "USDT · TRON", s: "TRC20", c: "USDT" },
+  { id: "usdt_ton", n: "USDT · TON", s: "TON", c: "USDT", memo: 1 },
+  { id: "usdt_bep20", n: "USDT · BNB Chain", s: "BEP20", c: "USDT" },
+  { id: "usdt_erc20", n: "USDT · Ethereum", s: "ERC20", c: "USDT" },
+  { id: "btc", n: "Bitcoin", s: "Bitcoin", c: "BTC" },
+  { id: "eth", n: "Ethereum", s: "ERC20", c: "ETH" },
+  { id: "sol", n: "Solana", s: "Solana", c: "SOL" },
+  { id: "ton", n: "Toncoin", s: "TON", c: "TON", memo: 1 }
+];
+const memoCode = () => String(U.id || (S.code || (S.code = String(Math.floor(1e5 + Math.random() * 9e5)), save(), S.code)));
+// Замени на запросы к своему серверу: он создаёт счёт в Crypto Bot / xRocket (токены только на сервере!)
+// и выдаёт адрес для перевода. Ответ createInvoice: { url } — ссылка на оплату в боте.
+const PAY_LINKS = {
+  "Crypto Bot": "https://t.me/send?start=IVkPJu2UAgYR",
+  "xRocket": "https://t.me/xrocket?start=inv_6aF2BLO5CUiNNYQ"
+};
+API.createInvoice = async (provider, amount) => ({ url: PAY_LINKS[provider] || null });
+API.deposit = async id => { const n = NETS.find(x => x.id === id); return DEPOSIT[id] ? { address: DEPOSIT[id], memo: n.memo ? memoCode() : null } : null; };
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); try { document.execCommand("copy"); } catch (_) {} a.remove(); }
+  toast("Скопировано");
+}
+if (SRV) API.findUser = q => rpc("/api/find?q=" + encodeURIComponent(q));
+const INV_ST = { pending: ["Ожидает оплаты", "y"], claim: ["Проверяем перевод", "y"], paid: ["Оплачен", "g"], canceled: ["Отменён", ""] };
+function invoiceSheet(inv) {
+  const o = sheet(""), box = o.querySelector(".sheet");
+  function draw() {
+    const st = INV_ST[inv.status] || INV_ST.claim;
+    box.innerHTML = '<h2>Пополнение баланса</h2><div class="sub">' + esc(inv.id) + " · " + esc(inv.m) + '</div><div class="card" style="margin-top:12px"><div class="row"><span class="sub">Сумма счёта</span><b>' + money(inv.v) + ' USDT</b></div><div class="row" style="margin-top:8px"><span class="sub">Статус</span><span class="tag ' + st[1] + '">' + st[0] + "</span></div></div>" +
+      '<p class="sub">Оплачивайте только через созданный счёт. ' + (SRV ? "После подтверждения средства автоматически зачислятся на баланс." : "После оплаты нажмите «Я оплатил», зачисление — вручную.") + "</p>" +
+      (inv.status === "pending" ? (inv.url ? '<button class="btn" id="pay">Оплатить счёт</button>' : '<div class="err">Ссылка на оплату не настроена.</div>') + '<button class="btn sec" id="chk">' + (SRV ? "Проверить оплату" : "Я оплатил") + "</button>" : "") + '<button class="btn sec" id="cl">Закрыть</button>';
+    const pay = box.querySelector("#pay"); if (pay) pay.onclick = () => openExt(inv.url);
+    box.querySelector("#cl").onclick = () => o.remove();
+    const chk = box.querySelector("#chk");
+    if (chk) chk.onclick = async () => {
+      try {
+        if (SRV) { const r = await rpc("/api/invoice/check", { id: inv.id }); inv.status = r.status; await refresh(); toast(r.status === "paid" ? "Баланс пополнен" : "Оплата пока не найдена"); }
+        else { inv.status = "claim"; const x = S.invoices.find(z => z.id === inv.id); if (x) x.status = "claim"; save(); toast("Заявка отправлена, проверяем оплату"); }
+        if (tab === "wallet") vWallet();
+        draw();
+      } catch (x) { toast(x.message); }
+    };
+  }
+  draw();
+}
+function topupSheet() {
+  const o = sheet(""), box = o.querySelector(".sheet");
+  const back = (to) => '<button class="btn sec" id="bk">Назад</button>';
+  function home() {
+    box.innerHTML = '<h2>Пополнить кошелёк</h2><p class="sub">Выберите способ. Баланс считается в USDT.</p>' +
+      '<button class="deal" data-p="Crypto Bot"><b>Crypto Bot</b><div class="sub">Счёт в @CryptoBot, оплата USDT</div></button>' +
+      '<button class="deal" data-p="xRocket"><b>xRocket</b><div class="sub">Счёт в @xRocket, оплата USDT</div></button>' +
+      '<button class="deal" data-p="addr"><b>Перевод на адрес</b><div class="sub">USDT (TRON, TON, BNB, Ethereum), BTC, ETH, TON</div></button>';
+    box.querySelectorAll("[data-p]").forEach(b => b.onclick = () => b.dataset.p === "addr" ? nets() : invoice(b.dataset.p));
+  }
+  function invoice(p) {
+    box.innerHTML = '<h2>Пополнить баланс</h2><div class="sub">Платёж проверяется ' + (SRV ? "автоматически" : "вручную") + '</div><label>Платёжный сервис</label><div class="chips">' +
+      ["Crypto Bot", "xRocket"].map(x => '<button data-s="' + x + '" class="' + (x === p ? "on" : "") + '">' + x + "</button>").join("") + '</div><label>Сумма, USDT</label><input class="inp" id="v" inputmode="decimal" placeholder="100.00"><div class="chips">' +
+      [50, 100, 250, 500].map(n => '<button data-a="' + n + '">' + n + "</button>").join("") + '</div><div class="card sub">На баланс зачисляется сумма счёта. Комиссию, если она есть, показывает платёжный сервис.</div><div class="err"></div><button class="btn" id="ok">Создать счёт</button>' + back();
+    box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { p = b.dataset.s; box.querySelectorAll("[data-s]").forEach(x => x.classList.toggle("on", x === b)); });
+    box.querySelectorAll("[data-a]").forEach(b => b.onclick = () => box.querySelector("#v").value = b.dataset.a);
+    box.querySelector("#bk").onclick = home;
+    box.querySelector("#ok").onclick = async () => {
+      const v = parseFloat(box.querySelector("#v").value.replace(",", ".")), e = box.querySelector(".err");
+      if (!(v >= 1)) return e.textContent = "Минимальная сумма — 1 USDT.";
+      let inv;
+      try { inv = SRV ? await rpc("/api/invoice", { provider: p, amount: v }) : { id: "IN-" + Math.random().toString(16).slice(2, 14).toUpperCase(), v, m: p, status: "pending", url: PAY_LINKS[p] || null }; }
+      catch (x) { return e.textContent = x.message; }
+      if (SRV) await refresh().catch(() => {}); else { S.invoices.unshift(inv); save(); }
+      o.remove(); if (tab === "wallet") vWallet(); invoiceSheet(inv);
+    };
+  }
+  function nets() {
+    box.innerHTML = '<h2>Перевод на адрес</h2><p class="sub">Выберите актив и сеть.</p>' +
+      NETS.map(n => '<button class="deal" data-n="' + n.id + '"><div class="row"><b>' + n.n + '</b><span class="tag">' + n.s + "</span></div></button>").join("") + back();
+    box.querySelectorAll("[data-n]").forEach(b => b.onclick = () => addr(NETS.find(n => n.id === b.dataset.n)));
+    box.querySelector("#bk").onclick = home;
+  }
+  async function addr(n) {
+    box.innerHTML = "<h2>" + netLabel(n) + '</h2><p class="sub">Загружаем адрес…</p>';
+    let d = null; try { d = await API.deposit(n.id); } catch (e) {}
+    const warn = '<p class="sub">Отправляйте только <b>' + n.c + "</b> по сети <b>" + n.s + "</b>. Перевод другого актива или в другую сеть приведёт к потере средств.</p>";
+    const note = '<p class="sub">Минимум — 10 USDT в эквиваленте.' + (n.c === "USDT" ? "" : " Сумма пересчитывается в USDT по курсу на момент зачисления.") + " Зачисление — после подтверждения сети.</p>";
+    if (!d) { box.innerHTML = "<h2>" + netLabel(n) + "</h2><div class='empty'><b>Адрес временно недоступен</b>Выберите другую сеть или способ.</div>" + back(); box.querySelector("#bk").onclick = nets; return; }
+    box.innerHTML = "<h2>" + netLabel(n) + "</h2>" + warn +
+      '<label>Адрес</label><div class="card mono">' + esc(d.address) + '</div><button class="btn sec" id="ca" style="margin-top:0">Скопировать адрес</button>' +
+      (d.memo ? '<label>Комментарий (memo) — обязательно</label><div class="card mono">' + esc(d.memo) + '</div><button class="btn sec" id="cm" style="margin-top:0">Скопировать memo</button>' : "") + note +
+      '<label>Хэш транзакции (TXID) — обязательно</label><input class="inp" id="tx" placeholder="TXID" autocapitalize="off"><button class="btn" id="sent">Я отправил</button>' + back();
+    box.querySelector("#ca").onclick = () => copy(d.address);
+    if (d.memo) box.querySelector("#cm").onclick = () => copy(d.memo);
+    box.querySelector("#bk").onclick = nets;
+    box.querySelector("#sent").onclick = async () => {
+      const tx = box.querySelector("#tx").value.trim();
+      if (tx.length < 20) { toast("Вставьте хэш транзакции (TXID)"); return; }
+      const net = netLabel(n);
+      try { if (SRV) { await rpc("/api/claim", { network: net, tx }); await refresh(); } else { S.invoices.unshift({ id: "TX-" + Date.now().toString(36).toUpperCase(), v: 0, m: net, status: "claim", tx }); save(); } }
+      catch (x) { return toast(x.message); }
+      o.remove(); vWallet(); toast("Заявка отправлена, проверяем перевод");
+    };
+  }
+  home();
+}
+
+/* ---------- Админ-панель (права проверяет сервер по Telegram ID) ---------- */
+let aT = "stats";
+const LOGN = { adjust: "Изменение баланса", ban: "Блокировка", unban: "Разблокировка", claim_confirm: "Пополнение зачислено", claim_reject: "Пополнение отклонено", withdraw_done: "Вывод выплачен", withdraw_reject: "Вывод отклонён" };
+const dt = t => new Date(t).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+async function act(path, body, o) { try { await rpc(path, body); o.remove(); toast("Готово"); vAdmin(); } catch (x) { toast(x.message); } }
+async function vAdmin() {
+  const m = $("#view");
+  m.innerHTML = '<h1>Админ-панель</h1><div class="tabs">' + [["stats", "Обзор"], ["users", "Пользователи"], ["reqs", "Заявки"], ["log", "Журнал"]].map(x => '<button data-t="' + x[0] + '" class="' + (aT === x[0] ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="ad"><div class="empty">Загрузка…</div></div>';
+  m.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { aT = b.dataset.t; vAdmin(); });
+  const box = $("#ad");
+  if (!SRV) return box.innerHTML = '<div class="empty"><b>Нужен сервер</b>Админ-панель работает только при подключённом сервере (API_URL).</div>';
+  try {
+    if (aT === "stats") {
+      const s = await rpc("/api/admin/stats"), t = (a, b) => '<div><span class="sub">' + a + "</span><strong>" + b + "</strong></div>";
+      box.innerHTML = '<div class="mini">' + t("Пользователей", s.users) + t("Сделок", s.deals) + t("Балансы, USDT", money(s.avail)) + t("В сделках", money(s.locked)) + t("Ожидает вывода", money(s.wd)) + t("Пополнено всего", money(s.paid_in)) + t("Заявок на пополнение", s.claims) + t("Заявок на вывод", s.withdrawals) + "</div>";
+    } else if (aT === "users") {
+      box.innerHTML = '<input class="inp" id="uq" placeholder="ID или @username"><button class="btn" id="us">Найти</button><div id="ul"></div>';
+      const load = async () => {
+        const r = await rpc("/api/admin/users?q=" + encodeURIComponent($("#uq").value));
+        $("#ul").innerHTML = r.length ? r.map(u => '<button class="deal" data-u="' + u.id + '"><div class="row"><b>' + esc(u.name) + (u.username ? " @" + esc(u.username) : "") + "</b>" + (u.banned ? '<span class="tag r">Бан</span>' : "") + '</div><div class="sub">ID ' + u.id + " · " + money(u.avail) + " USDT · в сделках " + money(u.locked) + "</div></button>").join("") : '<div class="empty">Никого не найдено.</div>';
+        $("#ul").querySelectorAll("[data-u]").forEach(b => b.onclick = () => userSheet(r.find(u => String(u.id) === b.dataset.u), load));
+      };
+      $("#us").onclick = () => load().catch(x => toast(x.message)); load().catch(x => toast(x.message));
+    } else if (aT === "reqs") {
+      const r = await rpc("/api/admin/requests");
+      box.innerHTML = "<h2>Пополнения переводом (" + r.claims.length + ")</h2>" + (r.claims.map(c => '<button class="deal" data-c="' + esc(c.id) + '"><b>' + esc(c.m) + '</b><div class="sub">user ' + c.uid + " · " + dt(c.created) + "<br>" + esc(c.tx) + "</div></button>").join("") || '<div class="empty">Нет заявок.</div>') +
+        '<h2 style="margin-top:16px">Выводы (' + r.withdrawals.length + ")</h2>" + (r.withdrawals.map(w => '<button class="deal" data-w="' + w.id + '"><b>' + money(w.v) + " USDT · " + esc(w.m) + '</b><div class="sub">#' + w.id + " · user " + w.uid + " · " + dt(w.created) + "</div></button>").join("") || '<div class="empty">Нет заявок.</div>');
+      box.querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+        const c = r.claims.find(x => x.id === b.dataset.c);
+        const o = sheet("<h2>Пополнение " + esc(c.id) + '</h2><div class="sub">' + esc(c.m) + " · user " + c.uid + '</div><p style="word-break:break-all">' + esc(c.tx) + '</p><label>Сумма к зачислению, USDT</label><input class="inp" id="am" inputmode="decimal" placeholder="0,00"><button class="btn" id="yes">Зачислить</button><button class="btn sec" id="no">Отклонить</button>');
+        o.querySelector("#yes").onclick = () => act("/api/admin/claim", { id: c.id, action: "confirm", amount: o.querySelector("#am").value.replace(",", ".") }, o);
+        o.querySelector("#no").onclick = () => act("/api/admin/claim", { id: c.id, action: "reject" }, o);
+      });
+      box.querySelectorAll("[data-w]").forEach(b => b.onclick = () => {
+        const w = r.withdrawals.find(x => String(x.id) === b.dataset.w);
+        const o = sheet("<h2>Вывод #" + w.id + "</h2><p>" + money(w.v) + " USDT через " + esc(w.m) + " для user " + w.uid + '.<br><span class="sub">Сначала отправьте деньги вручную, потом нажмите «Выплачено».</span></p><button class="btn" id="yes">Выплачено</button><button class="btn sec" id="no">Отклонить и вернуть на баланс</button>');
+        o.querySelector("#yes").onclick = () => act("/api/admin/withdrawal", { id: w.id, action: "done" }, o);
+        o.querySelector("#no").onclick = () => act("/api/admin/withdrawal", { id: w.id, action: "reject" }, o);
+      });
+    } else {
+      const r = await rpc("/api/admin/log");
+      box.innerHTML = r.length ? r.map(l => '<div class="row" style="padding:8px 0"><div><b>' + esc(LOGN[l.action] || l.action) + '</b><div class="sub">' + esc(l.detail) + '</div></div><span class="sub">' + dt(l.d) + "</span></div>").join("") : '<div class="empty">Журнал пуст.</div>';
+    }
+  } catch (x) { box.innerHTML = '<div class="empty"><b>Ошибка</b>' + esc(x.message) + "</div>"; }
+}
+function userSheet(u, reload) {
+  const o = sheet("<h2>" + esc(u.name) + '</h2><div class="sub">ID ' + u.id + (u.username ? " · @" + esc(u.username) : "") + '</div><div class="mini" style="margin-top:12px"><div><span class="sub">Доступно</span><strong>' + money(u.avail) + '</strong></div><div><span class="sub">В сделках</span><strong>' + money(u.locked) + '</strong></div></div><label>Изменить баланс, USDT (минус — списать)</label><input class="inp" id="am" inputmode="decimal" placeholder="+10 или -5"><label>Причина (обязательно)</label><input class="inp" id="rs" maxlength="100"><button class="btn" id="ap">Применить</button><button class="btn sec" id="bn">' + (u.banned ? "Разблокировать" : "Заблокировать") + "</button>");
+  o.querySelector("#ap").onclick = async () => { try { await rpc("/api/admin/adjust", { uid: u.id, amount: o.querySelector("#am").value.replace(",", "."), reason: o.querySelector("#rs").value }); o.remove(); toast("Баланс изменён"); reload(); } catch (x) { toast(x.message); } };
+  o.querySelector("#bn").onclick = async () => { try { await rpc("/api/admin/ban", { uid: u.id, banned: !u.banned }); o.remove(); toast("Готово"); reload(); } catch (x) { toast(x.message); } };
+}
+
+/* ---------- Профиль ---------- */
+function vProfile() {
+  const done = S.deals.filter(d => d.st === "done").length;
+  $("#view").innerHTML = '<h1>Профиль</h1>' +
+    '<div class="card"><div class="row"><div class="row" style="gap:12px"><div class="ava">' + esc(initials()) + "</div><div><b>" + esc(name()) + '</b><div class="sub">' + (U.username ? "@" + esc(U.username) : "username не задан") + '</div></div></div><button class="lnk" id="ed">Изменить</button></div>' +
+    '<div class="sub" style="margin-top:14px">Описание</div><p>' + (S.desc ? esc(S.desc) : "Нет описания") + '</p><button class="btn" id="od">Открыть сделку</button>' +
+    '<div class="tiles"><div class="tile"><strong>—</strong><span>Рейтинг · 0 отзывов</span></div><div class="tile"><strong>' + money(S.bal.dep) + '<small>USDT</small></strong><span>Депозит</span></div>' +
+    '<div class="tile"><strong>' + done + '</strong><span>Завершенных сделок</span></div><div class="tile"><strong>' + money(S.deals.filter(d => d.st === "done").reduce((s, d) => s + d.amount, 0)) + '<small>USDT</small></strong><span>Оборот в USDT</span></div></div>' +
+    '<div class="row" style="padding:6px 0 14px"><span class="sub">Покупки / продажи</span><b>' + S.deals.filter(d => d.role === "buy" && d.st === "done").length + " / " + S.deals.filter(d => d.role === "sell" && d.st === "done").length + "</b></div>" +
+    '<div class="list"><button class="item" id="tg">Телеграм</button><button class="item" id="fm">Форумы</button><button class="item" id="wl">Мой кошелёк</button><button class="item" id="cp">Сменить PIN</button><button class="item" id="lo">Выйти</button></div></div>' +
+    '<div class="card"><div class="row"><h2>Отзывы участников</h2><span class="tag">0</span></div><div class="empty">' + emptyIcon + "<b>Отзывов пока нет</b>Отзывы появляются после завершения сделок (" + done + " завершено).</div></div>";
+  $("#od").onclick = () => newDeal(); $("#wl").onclick = () => go("wallet");
+  $("#tg").onclick = openMyTg; $("#fm").onclick = () => FORUM_URL ? openExt(FORUM_URL) : toast("Ссылка на форум пока не задана");
+  $("#lo").onclick = () => { pinBuf = ""; pinStage = "enter"; pinView(); };
+  $("#cp").onclick = () => { S.pin = null; save(); pinBuf = ""; pinStage = "set"; pinView(); };
+  $("#ed").onclick = () => {
+    const o = sheet('<h2>Описание профиля</h2><textarea class="inp" id="ds" rows="4" maxlength="300" placeholder="Чем занимаетесь, что продаёте">' + esc(S.desc) + '</textarea><button class="btn" id="sv">Сохранить</button>');
+    o.querySelector("#sv").onclick = () => { S.desc = o.querySelector("#ds").value.trim(); save(); o.remove(); vProfile(); };
+  };
+}
+/* ---------- Ссылки ---------- */
+const HELP_URL = "https://t.me/+Hhq_WM6c5XExM2I6";
+const FORUM_URL = ""; // сюда можно вставить ссылку на форум
+function openExt(url) {
+  try {
+    if (tg && /^https:\/\/t\.me\//.test(url) && tg.openTelegramLink) return tg.openTelegramLink(url);
+    if (tg && tg.openLink) return tg.openLink(url);
+  } catch (e) {}
+  window.open(url, "_blank");
+}
+// Открывает профиль того, кто зашёл в мини-апп
+function openMyTg() {
+  if (U.username) return openExt("https://t.me/" + U.username);
+  if (U.id) { try { return tg.openTelegramLink("tg://user?id=" + U.id); } catch (e) { window.location.href = "tg://user?id=" + U.id; return; } }
+  toast("Не удалось определить ваш профиль Telegram");
+}
+$("#help").onclick = () => openExt(HELP_URL);
+$("#av").onclick = () => go("profile");
+document.addEventListener("keydown", e => {
+  const ov = document.querySelectorAll(".ov");
+  if (e.key === "Escape" && ov.length) return ov[ov.length - 1].remove();
+  if (!$("#pin").classList.contains("hide") && !e.metaKey && !e.ctrlKey) { if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === "Backspace") pinKey("b"); }
+});
+$("#fhelp").onclick = () => openExt(HELP_URL);
+$("#bell").onclick = () => sheet("<h2>Уведомления</h2><div class='empty'>Новых уведомлений нет.</div>");
+pinView();
+</script>
+</body>
+</html>
